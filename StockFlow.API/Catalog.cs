@@ -37,6 +37,8 @@ public class Catalog(Database db) : ControllerBase
             default:
                 bool buy = path.StartsWith("purchase");
                 var digits = q.Trim().ToUpper().Replace("PO", "").Replace("SO", "").TrimStart('0');
+                from = ReportDates.Utc(from);
+                to = ReportDates.Utc(to);
                 var orders = db.Set<Order>().Where(x => (x.SupplierId != null) == buy && (partner == null || (x.SupplierId ?? x.CustomerId) == partner) && (status == "" || x.Status == status) && (q == "" || x.Id.ToString().Contains(digits) || x.Notes.Contains(q)) && (from == null || x.CreatedAt >= from) && (to == null || x.CreatedAt < to) && (category == null || x.Items.Any(i => products.Any(p => p.Id == i.ProductId))));
                 return await Page(orders.OrderByDescending(x => x.CreatedAt).Select(x => new { x.Id, x.Number, x.Status, x.Total, partnerId = x.SupplierId ?? x.CustomerId, x.CreatedAt, x.Expected, x.Notes, x.Tax, x.Discount, x.Payment, x.Version, items = x.Items.Select(i => new Item(i.ProductId, i.Quantity, i.Price)).ToList() }));
         }

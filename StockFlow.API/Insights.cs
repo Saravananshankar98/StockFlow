@@ -4,6 +4,14 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 
+internal static class ReportDates
+{
+    // Calendar dates sent by the UI represent midnight UTC.
+    public static DateTime? Utc(DateTime? value) => value?.Kind == DateTimeKind.Unspecified
+        ? DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+        : value?.ToUniversalTime();
+}
+
 [ApiController, Authorize, Route("api/v1")]
 public class Insights(Database db, UserManager<Account> users) : ControllerBase
 {
@@ -11,8 +19,8 @@ public class Insights(Database db, UserManager<Account> users) : ControllerBase
     public async Task<object> Summary(CancellationToken ct, DateTime? from = null, DateTime? to = null, int? category = null)
     {
         var now = DateTime.UtcNow;
-        var start = from ?? new DateTime(now.Year, now.Month, 1).AddMonths(-5);
-        var end = to ?? now;
+        var start = ReportDates.Utc(from) ?? new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc).AddMonths(-5);
+        var end = ReportDates.Utc(to) ?? now;
         var products = await db.Set<Product>().Where(p => p.Active && (category == null || category == p.CategoryId)).Select(p => new { p.Id, p.Name, p.Stock, p.Reorder, p.Cost, p.CategoryId }).ToListAsync(ct);
         var categories = await db.Set<Category>().ToDictionaryAsync(x => x.Id, x => x.Name, ct);
         var orders = await db.Set<Order>().AsNoTracking().Include(o => o.Items).Where(o => o.CreatedAt >= start && o.CreatedAt < end && (category == null || o.Items.Any(i => db.Set<Product>().Any(p => p.Id == i.ProductId && p.CategoryId == category)))).OrderByDescending(o => o.CreatedAt).ToListAsync(ct);

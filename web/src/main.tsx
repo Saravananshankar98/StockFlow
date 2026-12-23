@@ -184,7 +184,9 @@ function Landing() {
             />
             {state.isError && (
               <Alert severity="error">
-                Unable to sign in. Check credentials.
+                {state.error && "status" in state.error && state.error.status === 403
+                  ? "Sign-in is restricted. Close this dialog and select Try Live Demo for read-only access."
+                  : "Unable to sign in. Check credentials."}
               </Alert>
             )}
             <Button
