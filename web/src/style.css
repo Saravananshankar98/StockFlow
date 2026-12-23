@@ -1,0 +1,279 @@
+:root {
+  --line: #94a3b82b;
+  --blue: #2563eb;
+}
+a {
+  text-decoration: none;
+  color: var(--blue);
+}
+header,
+.brand,
+.bar,
+article,
+aside a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+header {
+  padding: 12px 4%;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 22px;
+  letter-spacing: -1px;
+}
+.brand svg {
+  background: var(--blue);
+  color: white;
+  padding: 5px;
+  border-radius: 10px;
+  font-size: 37px;
+}
+.landing {
+  background:
+    radial-gradient(ellipse at 80% 40%, #dbeafe, transparent 50%), #f8fafc;
+  color: #0f172a;
+  min-height: 100vh;
+}
+.landing section {
+  max-width: 1350px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  align-items: center;
+  gap: 6%;
+  padding: 9vh 5%;
+}
+.landing h1 {
+  font-size: clamp(34px, 4.35vw, 68px);
+  line-height: 1.08;
+  letter-spacing: -0.06em;
+  margin: 22px 0;
+}
+em {
+  font-style: normal;
+  color: var(--blue);
+}
+.landing p {
+  line-height: 1.8;
+  color: #475569;
+  max-width: 570px;
+}
+.landing button {
+  padding: 12px 20px;
+}
+.preview {
+  background: #102044;
+  color: white;
+  border-radius: 24px;
+  padding: 9%;
+  box-shadow: 0 26px 60px #1e40af40;
+  transform: rotate(2deg);
+}
+.preview article {
+  padding: 20px 12px;
+  background: #ffffff10;
+  margin: 12px 0;
+  border-radius: 12px;
+  font-size: 13px;
+}
+article span {
+  margin-left: auto;
+  color: #99f6e4;
+}
+footer {
+  padding: 35px 6%;
+  background: white;
+  font-size: 14px;
+}
+aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 230px;
+  padding: 18px 14px;
+  background: #0f172a;
+  color: white;
+  overflow: auto;
+  z-index: 10;
+}
+aside .brand {
+  padding-left: 10px;
+}
+aside a {
+  padding: 9px 12px;
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-size: 13px;
+  margin: 2px 0;
+}
+aside a svg {
+  font-size: 19px !important;
+}
+aside a:hover,
+.current {
+  background: var(--blue);
+  color: white;
+}
+small {
+  font-weight: 600;
+  color: #64748b;
+}
+aside small {
+  display: block;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  margin: 22px 12px 7px;
+  color: #94a3b8;
+}
+.offset {
+  margin-left: 230px;
+}
+main header {
+  padding: 11px 2%;
+  font-size: 13px;
+}
+header input {
+  margin-left: auto;
+  min-width: 0;
+  width: 26%;
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--line);
+  padding: 11px;
+  border-radius: 10px;
+}
+.content {
+  max-width: 1550px;
+  margin: auto;
+  padding: 2.5%;
+}
+.bar {
+  flex-wrap: wrap;
+  margin: 0 0 18px;
+}
+h1 {
+  margin: 0 auto 0 0;
+  font-size: 27px;
+  letter-spacing: -1px;
+}
+.bar .MuiTextField-root {
+  min-width: 135px;
+  max-width: 220px;
+  flex: 1;
+}
+.panel,
+.metrics > div {
+  padding: 20px;
+  border: 1px solid var(--line);
+  box-shadow: 0 3px 8px #0f172a05 !important;
+  min-width: 0;
+}
+.metrics,
+.panels,
+.fields {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  margin: 22px 0;
+}
+.metrics h2 {
+  font-size: 21px;
+  margin: 8px 0 0;
+  letter-spacing: -0.7px;
+}
+.panels {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+form {
+  display: grid;
+  gap: 18px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  white-space: nowrap;
+}
+td,
+th {
+  padding: 13px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+th {
+  background: #94a3b811;
+  color: #64748b;
+  font-size: 12px;
+}
+.dark small,
+.dark th {
+  color: #cbd5e1;
+}
+@media (max-width: 850px) {
+  .landing section,
+  .panels {
+    grid-template-columns: 1fr;
+  }
+  .landing section {
+    gap: 38px;
+  }
+  .offset {
+    margin: 0;
+  }
+  .offset:before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #0005;
+    z-index: 2;
+    pointer-events: none;
+  }
+  .offset header {
+    position: relative;
+    z-index: 3;
+    justify-content: end;
+  }
+  .offset header > *:not(:first-child),
+  .crumb {
+    display: none;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .metrics h2 {
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .panel,
+  .metrics > div {
+    padding: 12px;
+  }
+  .content {
+    padding: 20px 12px;
+  }
+}
+@media print {
+  aside,
+  header,
+  button,
+  body:has([role="dialog"]) #root,
+  .MuiBackdrop-root {
+    display: none !important;
+  }
+  .offset {
+    margin: 0;
+  }
+  .panels {
+    display: block;
+  }
+  .panel {
+    break-inside: avoid;
+  }
+  .MuiDialog-root,
+  .MuiDialog-paper {
+    position: static !important;
+    max-height: none !important;
+  }
+}

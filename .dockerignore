@@ -1,0 +1,11 @@
+**
+!StockFlow.API/**
+!StockFlow.Application/**
+!StockFlow.Domain/**
+!StockFlow.Infrastructure/**
+**/bin
+**/obj
+**/*.db*
+**/*.log
+**/.env*
+StockFlow.API/appsettings.json

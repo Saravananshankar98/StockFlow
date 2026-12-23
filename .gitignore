@@ -1,0 +1,34 @@
+# React
+node_modules/
+dist/
+build/
+
+# .NET
+bin/
+obj/
+*.user
+*.suo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+
+# IDE
+.vs/
+.vscode/
+.idea/
+
+# Logs
+*.log
+# Local .NET installation and temporary files
+/.sdk/
+/.tmp/
+/.tools/
+/install.ps1
+
+# Private API settings and SQLite data
+/StockFlow.API/appsettings.json
+*.db
+*.db-*

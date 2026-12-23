@@ -1,0 +1,30 @@
+services:
+  sql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${SA_PASSWORD:?Set SA_PASSWORD}
+    volumes:
+      - stock:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -Q 'SELECT 1'"]
+      interval: 10s
+      timeout: 6s
+      retries: 18
+  api:
+    build:
+      context: .
+      dockerfile: StockFlow.API/Dockerfile
+    volumes:
+      - ./StockFlow.API/appsettings.json:/app/appsettings.json:ro
+    depends_on:
+      sql:
+        condition: service_healthy
+    ports: ["127.0.0.1:5077:8080"]
+  web:
+    build: web
+    ports: ["127.0.0.1:8080:80"]
+    depends_on: [api]
+volumes:
+  stock:
