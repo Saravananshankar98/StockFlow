@@ -30,7 +30,7 @@ public class Auth(Database db, UserManager<Account> users, SignInManager<Account
         Account? user;
         if (action == "login")
         {
-            if (config.GetValue<bool>("PublicDemo")) return Forbid();
+            if (config.GetValue<bool>("PublicDemo") && !config.GetValue<bool>("EnableAdminLogin")) return Forbid();
             if (login == null) return BadRequest();
             user = await users.FindByEmailAsync(login.Email);
             if (user == null || !(await sign.CheckPasswordSignInAsync(user, login.Password, true)).Succeeded) return Unauthorized();
@@ -52,6 +52,7 @@ public class Auth(Database db, UserManager<Account> users, SignInManager<Account
         }
         if (user?.Active != true) return Unauthorized();
         var role = (await users.GetRolesAsync(user)).Single();
+        if (!DemoAccess.Allows(config, user.Email, role)) return Forbid();
         var jwt = new JwtSecurityToken("StockFlow", "StockFlow", [new(ClaimTypes.NameIdentifier, user.Id), new(ClaimTypes.Name, user.Email!), new(ClaimTypes.Role, role), new("stamp", user.SecurityStamp!)], expires: DateTime.UtcNow.AddMinutes(10), signingCredentials: new(key, SecurityAlgorithms.HmacSha256));
         var raw = Convert.ToHexString(RandomNumberGenerator.GetBytes(48));
         db.Add(new Session { UserId = user.Id, Digest = Hash(raw), Expires = DateTime.UtcNow.AddDays(7) });

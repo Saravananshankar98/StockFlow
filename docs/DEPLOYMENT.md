@@ -12,3 +12,9 @@ In StockFlow.API/appsettings.json set Environment to Development, Local to false
 6. Check health, viewer access, refresh after reload and denial of writes. Route Serilog console output to restricted logs, redact request data at the proxy and limit retention. Monitor 401, 409, 429 and 5xx rates. Back up signing configuration, persist data protection keys where applicable and rehearse rollback.
 
 Compose is development only. No hosted deployment has been verified.
+
+## Optional owner access on the hosted demo
+
+Keep STOCKFLOW_PublicDemo=true. On an initialized demo database with the Admin role, set STOCKFLOW_EnableAdminLogin=true and STOCKFLOW_InitialAdminPassword to a unique password of 16 or more characters including upper and lower case, a digit and a symbol. Store this secret in Render only. Redeploy and sign in as admin@stockflow.demo, then remove STOCKFLOW_InitialAdminPassword and redeploy. The existing account and password are preserved. This setting cannot reset a password. Set STOCKFLOW_EnableAdminLogin=false to block admin access after redeployment.
+
+Only the designated admin and read-only viewers have access in this mode. They share the same database. Use synthetic records only. Never store private business or customer information in the public demo.

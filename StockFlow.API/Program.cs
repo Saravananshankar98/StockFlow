@@ -45,7 +45,7 @@ b.Services.AddAuthentication("Bearer").AddJwtBearer(o =>
         {
             var u = c.HttpContext.RequestServices.GetRequiredService<UserManager<Account>>();
             var a = await u.GetUserAsync(c.Principal!);
-            if (config.GetValue<bool>("PublicDemo") && !c.Principal!.IsInRole("Viewer")) c.Fail("Demo only");
+            if (!DemoAccess.Allows(config, a?.Email, c.Principal!.FindFirstValue(ClaimTypes.Role))) c.Fail("Demo only");
             if (a?.Active != true || a.SecurityStamp != c.Principal!.FindFirstValue("stamp")) c.Fail("Expired");
         }
     };
@@ -89,4 +89,7 @@ if (sqlite || config.GetValue<bool>("Migrate"))
     else await db.Database.MigrateAsync();
     if (dev || config.GetValue<bool>("PublicDemo")) await Seed.Run(db, sp.GetRequiredService<UserManager<Account>>(), sp.GetRequiredService<RoleManager<IdentityRole>>(), dev ? config["DemoPassword"] : null);
 }
+if (config.GetValue<bool>("PublicDemo") && config.GetValue<bool>("EnableAdminLogin")
+    && config["InitialAdminPassword"] is { Length: > 0 } initialPassword)
+    await DemoAccess.Provision(app.Services, initialPassword);
 app.Run();
