@@ -8,7 +8,8 @@ using System.Security.Claims;
 
 var settingsPath = Path.Combine(Directory.GetCurrentDirectory(), "appsettings.json");
 using var settings = new ConfigurationManager();
-settings.AddJsonFile(settingsPath, optional: false, reloadOnChange: false);
+settings.AddJsonFile(settingsPath, optional: true, reloadOnChange: false);
+settings.AddEnvironmentVariables(prefix: "STOCKFLOW_");
 var b = WebApplication.CreateBuilder(new WebApplicationOptions
 {
     EnvironmentName = settings["Environment"] ?? Environments.Production
@@ -17,11 +18,13 @@ var config = b.Configuration;
 config.Sources.Clear();
 config.AddConfiguration(settings);
 string Required(string name) => !string.IsNullOrWhiteSpace(config[name])
-    ? config[name]! : throw new InvalidOperationException($"Set {name} in appsettings.json.");
+    ? config[name]! : throw new InvalidOperationException($"Set {name} in appsettings.json or a STOCKFLOW_ environment variable.");
 b.WebHost.UseUrls(Required("Urls"));
 var dev = b.Environment.IsDevelopment();
 var sqlite = dev && config.GetValue<bool>("Local");
-var connection = Required(sqlite ? "ConnectionStrings:SQLite" : "ConnectionStrings:Stock");
+var postgres = !sqlite && !string.IsNullOrWhiteSpace(config.GetConnectionString("Postgres"));
+var connection = Required(sqlite ? "ConnectionStrings:SQLite" :
+    postgres ? "ConnectionStrings:Postgres" : "ConnectionStrings:Stock");
 b.Host.UseSerilog((_, l) => l.MinimumLevel.Warning().WriteTo.Console());
 var key = new SymmetricSecurityKey(Convert.FromBase64String(Required("JwtKey")));
 if (key.KeySize < 256) throw new InvalidOperationException("JwtKey must contain at least 32 random bytes encoded as base64.");
@@ -29,6 +32,7 @@ b.Services.AddSingleton(key);
 b.Services.AddDbContext<Database>(o =>
 {
     if (sqlite) o.UseSqlite(connection);
+    else if (postgres) o.UseNpgsql(connection);
     else o.UseSqlServer(connection, s => s.MigrationsAssembly("StockFlow.API"));
 });
 b.Services.AddIdentityCore<Account>().AddRoles<IdentityRole>().AddEntityFrameworkStores<Database>().AddSignInManager();
@@ -80,7 +84,9 @@ if (sqlite || config.GetValue<bool>("Migrate"))
     using var scope = app.Services.CreateScope();
     var sp = scope.ServiceProvider;
     var db = sp.GetRequiredService<Database>();
-    if (sqlite) await db.Database.EnsureCreatedAsync(); else await db.Database.MigrateAsync();
+    // Fresh demo databases only. The existing migrations target SQL Server.
+    if (sqlite || postgres) await db.Database.EnsureCreatedAsync();
+    else await db.Database.MigrateAsync();
     if (dev || config.GetValue<bool>("PublicDemo")) await Seed.Run(db, sp.GetRequiredService<UserManager<Account>>(), sp.GetRequiredService<RoleManager<IdentityRole>>(), dev ? config["DemoPassword"] : null);
 }
 app.Run();

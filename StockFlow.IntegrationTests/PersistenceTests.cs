@@ -46,3 +46,17 @@ public class PersistenceTests : IDisposable
     }
     public void Dispose() { using var db = new Database(options); if (db.Database.IsSqlServer()) db.Database.EnsureDeleted(); sqlite.Dispose(); }
 }
+
+public class PostgresSchemaTests
+{
+    [Fact]
+    public void DemoSchemaGeneratesWithoutSqlServerMigrations()
+    {
+        var options = new DbContextOptionsBuilder<Database>()
+            .UseNpgsql("Host=localhost;Database=stockflow").Options;
+        using var db = new Database(options);
+        var script = db.Database.GenerateCreateScript();
+        Assert.Contains("CREATE TABLE \"AspNetUsers\"", script);
+        Assert.Contains("timestamp with time zone", script);
+    }
+}
